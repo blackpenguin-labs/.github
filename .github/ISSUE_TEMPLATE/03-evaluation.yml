@@ -1,0 +1,91 @@
+name: Prepare an evaluation
+description: Evaluate a capability, provider or approach before implementing it.
+title: "[Eval] "
+labels: ["evaluation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An evaluation does not authorize implementation, new access or live probes with real data.
+        Check versions and primary sources at the time of evaluation.
+  - type: textarea
+    id: question
+    attributes:
+      label: Decision question and benefit
+    validations:
+      required: true
+  - type: textarea
+    id: candidates
+    attributes:
+      label: Candidates and simplest alternative
+      description: Primary sources (vendor documentation, specification) and versions.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance and rejection criteria
+      description: Define them before the evaluation.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Access, data and limits
+      description: Access a probe needs, data it touches (synthetic only), and what must not happen.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Agent assignment
+        Optional. Contract: [agent-assignment.md](https://github.com/blackpenguin-labs/.github/blob/main/docs/agent-assignment.md).
+        The fields below set the `harness:*`, `effort:*` and `host:*` labels automatically. Only the owner sets `cloud-ok`.
+  - type: dropdown
+    id: agent_harness
+    attributes:
+      label: Agent
+      options:
+        - unassigned
+        - agy (Antigravity, Gemini)
+        - Codex
+        - Claude Code
+        - Pi
+        - Mistral Vibe
+        - human
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: agent_model
+    attributes:
+      label: Model
+      description: Exact model ID as the harness accepts it, or "harness default". No aliases such as "latest".
+      placeholder: harness default
+  - type: dropdown
+    id: agent_effort
+    attributes:
+      label: Effort
+      description: Neutral scale; each harness maps it to its own setting (see the contract).
+      options:
+        - harness default
+        - low
+        - medium
+        - high
+        - xhigh
+        - max
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: agent_host
+    attributes:
+      label: Host
+      options:
+        - any
+        - workstation
+        - server
+        - cloud
+      default: 0
+    validations:
+      required: true

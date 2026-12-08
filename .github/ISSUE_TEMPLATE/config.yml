@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Agent assignment contract
+    url: https://github.com/blackpenguin-labs/.github/blob/main/docs/agent-assignment.md
+    about: How issues name the agent, model, effort and host, and what agents may do on their own.
