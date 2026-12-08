@@ -1,0 +1,98 @@
+# Reusable workflow: keep harness:/effort:/host: labels in line with the issue's
+# agent assignment section. Callers: templates/repo/.github/workflows/agent-labels.yml.
+# The label script is inlined so the workflow and script always match the pinned ref.
+# No third-party actions; gh and python3 are preinstalled on GitHub-hosted runners.
+name: agent-labels
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Write the label script (copy of scripts/agent_labels.py, checked by scripts/check.py)
+        run: |
+          cat > "$RUNNER_TEMP/agent_labels.py" <<'PYEOF'
+          #!/usr/bin/env python3
+          """Derive harness:/effort:/host: labels from the agent assignment section of an issue body.
+
+          Reads the issue body from stdin and prints one JSON object:
+          {"add": [...], "remove_prefixes": ["harness:", "effort:", "host:"]}.
+          Standard library only, so it runs on any GitHub-hosted runner without setup.
+          """
+
+          import json
+          import re
+          import sys
+
+          HARNESS = {
+              "agy (antigravity, gemini)": "harness:agy",
+              "codex": "harness:codex",
+              "claude code": "harness:claude",
+              "pi": "harness:pi",
+              "mistral vibe": "harness:vibe",
+          }
+          EFFORT = {e: f"effort:{e}" for e in ("low", "medium", "high", "xhigh", "max")}
+          HOST = {h: f"host:{h}" for h in ("workstation", "server", "cloud")}
+          PREFIXES = ["harness:", "effort:", "host:"]
+
+
+          def section(body: str, heading: str) -> str | None:
+              """Return the first non-empty line under '### <heading>' as GitHub renders issue forms."""
+              match = re.search(
+                  rf"^###\s+{re.escape(heading)}\s*$\n+(.*?)(?=^###\s|\Z)", body, re.MULTILINE | re.DOTALL
+              )
+              if not match:
+                  return None
+              for line in match.group(1).splitlines():
+                  if line.strip():
+                      return line.strip().lower()
+              return None
+
+
+          def derive(body: str) -> dict:
+              add = []
+              for heading, table in (("Agent", HARNESS), ("Effort", EFFORT), ("Host", HOST)):
+                  value = section(body, heading)
+                  if value in table:
+                      add.append(table[value])
+              return {"add": add, "remove_prefixes": PREFIXES}
+
+
+          if __name__ == "__main__":
+              print(json.dumps(derive(sys.stdin.read())))
+          PYEOF
+      - name: Apply labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+          plan=$(printf '%s' "$BODY" | python3 -I "$RUNNER_TEMP/agent_labels.py")
+          current=$(gh api "repos/$REPO/issues/$NUMBER/labels" --jq '.[].name')
+          wanted=$(printf '%s' "$plan" | python3 -c 'import json,sys;print("\n".join(json.load(sys.stdin)["add"]))')
+          # Remove managed labels that no longer match the form.
+          while IFS= read -r label; do
+            case "$label" in harness:*|effort:*|host:*)
+              if ! grep -qxF "$label" <<<"$wanted"; then
+                gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$label")" >/dev/null
+                echo "removed $label"
+              fi;;
+            esac
+          done <<<"$current"
+          # Add the wanted labels (missing labels in the repository are reported, not created).
+          while IFS= read -r label; do
+            [ -z "$label" ] && continue
+            if ! grep -qxF "$label" <<<"$current"; then
+              gh api -X POST "repos/$REPO/issues/$NUMBER/labels" -f "labels[]=$label" >/dev/null \
+                && echo "added $label" || echo "::warning::label $label missing; run sync-labels.py"
+            fi
+          done <<<"$wanted"

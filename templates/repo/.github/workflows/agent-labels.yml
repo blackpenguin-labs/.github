@@ -1,0 +1,9 @@
+name: agent-labels
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  issues: write
+jobs:
+  labels:
+    uses: blackpenguin-labs/.github/.github/workflows/agent-labels.yml@main

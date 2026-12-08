@@ -1,0 +1,85 @@
+name: Resolve a decision
+description: Open operator, architecture, license or provider decision with options.
+title: "[Decision] "
+labels: ["decision", "owner-action"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Concrete decision
+      description: Which decision is needed, and from whom?
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options and consequences
+      description: Benefits, costs, risks and the simpler alternative.
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+      description: Separate facts, assumptions and recommendation.
+    validations:
+      required: true
+  - type: textarea
+    id: record
+    attributes:
+      label: Resolution
+      description: Leave open on creation; later add the resolution, date and ADR link.
+  - type: markdown
+    attributes:
+      value: |
+        ## Agent assignment
+        Optional. Contract: [agent-assignment.md](https://github.com/blackpenguin-labs/.github/blob/main/docs/agent-assignment.md).
+        The fields below set the `harness:*`, `effort:*` and `host:*` labels automatically. Only the owner sets `cloud-ok`.
+  - type: dropdown
+    id: agent_harness
+    attributes:
+      label: Agent
+      options:
+        - unassigned
+        - agy (Antigravity, Gemini)
+        - Codex
+        - Claude Code
+        - Pi
+        - Mistral Vibe
+        - human
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: agent_model
+    attributes:
+      label: Model
+      description: Exact model ID as the harness accepts it, or "harness default". No aliases such as "latest".
+      placeholder: harness default
+  - type: dropdown
+    id: agent_effort
+    attributes:
+      label: Effort
+      description: Neutral scale; each harness maps it to its own setting (see the contract).
+      options:
+        - harness default
+        - low
+        - medium
+        - high
+        - xhigh
+        - max
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: agent_host
+    attributes:
+      label: Host
+      options:
+        - any
+        - workstation
+        - server
+        - cloud
+      default: 0
+    validations:
+      required: true

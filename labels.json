@@ -1,0 +1,42 @@
+{
+  "_comment": "Shared label set. sync-labels.py creates missing labels and updates color/description; it never deletes or renames.",
+  "labels": [
+    {"name": "harness:agy",    "color": "C2E0C6", "description": "Assigned to or created by Antigravity (Gemini)"},
+    {"name": "harness:claude", "color": "D4C5F9", "description": "Assigned to or created by Claude Code"},
+    {"name": "harness:codex",  "color": "C5DEF5", "description": "Assigned to or created by Codex"},
+    {"name": "harness:pi",     "color": "F9D0C4", "description": "Assigned to or created by Pi"},
+    {"name": "harness:vibe",   "color": "FEF2C0", "description": "Assigned to or created by Mistral Vibe"},
+
+    {"name": "effort:low",    "color": "EDEDED", "description": "Reasoning effort low: mechanical, well-specified change"},
+    {"name": "effort:medium", "color": "BFD4F2", "description": "Reasoning effort medium: normal task with clear acceptance"},
+    {"name": "effort:high",   "color": "7FA7E0", "description": "Reasoning effort high: several modules or unclear cause"},
+    {"name": "effort:xhigh",  "color": "3F6FBF", "description": "Reasoning effort extra high: architecture, security, hard debugging"},
+    {"name": "effort:max",    "color": "1D3F8F", "description": "Reasoning effort max: only on explicit owner request"},
+
+    {"name": "host:workstation", "color": "E4E669", "description": "Run on the owner's workstation runner"},
+    {"name": "host:server",      "color": "D4C5A0", "description": "Run on the server runner"},
+    {"name": "host:cloud",       "color": "BFDADC", "description": "Run in a cloud session (Claude Code, Codex, Vibe remote)"},
+
+    {"name": "approval:open",    "color": "D93F0B", "description": "Waits for an owner decision; agents plan, they do not implement"},
+    {"name": "approval:granted", "color": "0E8A16", "description": "Owner approved the implementation"},
+    {"name": "owner-action",     "color": "D93F0B", "description": "Needs the owner: decision, acceptance or an external step"},
+
+    {"name": "cloud-ok",  "color": "0E8A16", "description": "Ready for an unattended agent"},
+    {"name": "cloud-wip", "color": "FBCA04", "description": "Taken by an unattended agent"},
+    {"name": "cloud-no",  "color": "B60205", "description": "Not for unattended agents; only the owner removes it"},
+    {"name": "agent-pr",  "color": "5319E7", "description": "Pull request opened by an unattended agent"},
+
+    {"name": "bug",             "color": "D73A4A", "description": "Something isn't working"},
+    {"name": "enhancement",     "color": "A2EEEF", "description": "New feature or request"},
+    {"name": "documentation",   "color": "0075CA", "description": "Improvements or additions to documentation"},
+    {"name": "security",        "color": "B60205", "description": "Security or hardening"},
+    {"name": "test",            "color": "5319E7", "description": "Test coverage or harness"},
+    {"name": "ci",              "color": "1D76DB", "description": "CI workflows and runners"},
+    {"name": "dependencies",    "color": "0366D6", "description": "Updates a dependency file"},
+    {"name": "spec",            "color": "0052CC", "description": "Design or spec work, no code"},
+    {"name": "evaluation",      "color": "C5DEF5", "description": "Evaluate an option before implementing it"},
+    {"name": "decision",        "color": "FBCA04", "description": "Open decision with options"},
+    {"name": "backlog",         "color": "FBCA04", "description": "Deferred follow-up, not blocking"},
+    {"name": "release-blocker", "color": "B60205", "description": "Must be resolved before the next release"}
+  ]
+}
